@@ -29,29 +29,21 @@ class AlmacenSimulador:
         
         return despachados
 
-# --- DEFINICIÓN DE CASOS DE PRUEBA ---
 
 def simular_amazon():
-    # 1. Almacén de Pedidos Normales
     pedidos_normales = ["Pedido_1", "Pedido_2", "Pedido_3", "Pedido_4"]
     sim_normal = AlmacenSimulador("Pedidos Normales (Justicia)")
     sim_normal.recibir_paquetes(pedidos_normales)
     sim_normal.procesar("FIFO")
     sim_normal.procesar("LIFO")
-
-    # 2. Almacén de Productos Perecederos
-    # (Usamos tuplas: nombre, días de vida útil)
     perecederos = [("Leche", 5), ("Yogur", 10), ("Carne", 2)]
     sim_perecederos = AlmacenSimulador("Productos Perecederos")
     sim_perecederos.recibir_paquetes(perecederos)
     res_lifo = sim_perecederos.procesar("LIFO")
     print(f"¡ALERTA! Con LIFO, el primer producto en entrar ({perecederos[0][0]}) es el ÚLTIMO en salir.")
-
-    # 3. Almacén de Devoluciones
     devoluciones = ["Devolución_A", "Devolución_B", "Devolución_C"]
     sim_devoluciones = AlmacenSimulador("Gestión de Devoluciones")
     sim_devoluciones.recibir_paquetes(devoluciones)
-    # Aquí analizaremos la eficiencia de apilado (LIFO es común en racks físicos)
     sim_devoluciones.procesar("LIFO")
 
 if __name__ == "__main__":
