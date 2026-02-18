@@ -1,3 +1,4 @@
 import queue
 
 q = queue.Queue
+p = queue.LifoQueue
