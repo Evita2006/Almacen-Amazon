@@ -1,4 +1,58 @@
 import queue
+import time
 
-q = queue.Queue
-p = queue.LifoQueue
+class AlmacenSimulador:
+    def __init__(self, nombre_escenario):
+        self.nombre = nombre_escenario
+        self.fifo_queue = queue.Queue()      # Estructura FIFO
+        self.lifo_queue = queue.LifoQueue()  # Estructura LIFO (Stack)
+        self.paquetes_procesados = []
+
+    def recibir_paquetes(self, lista_paquetes):
+        """Añade paquetes a ambas colas para comparar el mismo set de datos."""
+        print(f"\n--- Escenario: {self.nombre} ---")
+        for p in lista_paquetes:
+            self.fifo_queue.put(p)
+            self.lifo_queue.put(p)
+        print(f"Recibidos {len(lista_paquetes)} paquetes.")
+
+    def procesar(self, tipo_cola="FIFO"):
+        """Simula el despacho de paquetes según el sistema elegido."""
+        actual_q = self.fifo_queue if tipo_cola == "FIFO" else self.lifo_queue
+        despachados = []
+        
+        print(f"\nDespachando con sistema {tipo_cola}:")
+        while not actual_q.empty():
+            paquete = actual_q.get()
+            despachados.append(paquete)
+            print(f"  > Despachado: {paquete}")
+        
+        return despachados
+
+# --- DEFINICIÓN DE CASOS DE PRUEBA ---
+
+def simular_amazon():
+    # 1. Almacén de Pedidos Normales
+    pedidos_normales = ["Pedido_1", "Pedido_2", "Pedido_3", "Pedido_4"]
+    sim_normal = AlmacenSimulador("Pedidos Normales (Justicia)")
+    sim_normal.recibir_paquetes(pedidos_normales)
+    sim_normal.procesar("FIFO")
+    sim_normal.procesar("LIFO")
+
+    # 2. Almacén de Productos Perecederos
+    # (Usamos tuplas: nombre, días de vida útil)
+    perecederos = [("Leche", 5), ("Yogur", 10), ("Carne", 2)]
+    sim_perecederos = AlmacenSimulador("Productos Perecederos")
+    sim_perecederos.recibir_paquetes(perecederos)
+    res_lifo = sim_perecederos.procesar("LIFO")
+    print(f"¡ALERTA! Con LIFO, el primer producto en entrar ({perecederos[0][0]}) es el ÚLTIMO en salir.")
+
+    # 3. Almacén de Devoluciones
+    devoluciones = ["Devolución_A", "Devolución_B", "Devolución_C"]
+    sim_devoluciones = AlmacenSimulador("Gestión de Devoluciones")
+    sim_devoluciones.recibir_paquetes(devoluciones)
+    # Aquí analizaremos la eficiencia de apilado (LIFO es común en racks físicos)
+    sim_devoluciones.procesar("LIFO")
+
+if __name__ == "__main__":
+    simular_amazon()
